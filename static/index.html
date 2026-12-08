@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Row Gate</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Row Gate</h1>
+      <p>Validate a sample specification row and inspect the accepted result.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="input-heading">
+      <h2 id="input-heading">Validate a row</h2>
+      <form id="row-form">
+        <label for="row-json">Request body (JSON)</label>
+        <textarea id="row-json" name="row" rows="8" spellcheck="false"
+          autocomplete="off" autocapitalize="off"></textarea>
+        <div class="actions">
+          <button type="submit" id="validate">Validate row</button>
+          <button type="button" class="secondary" id="valid-example">Load valid example</button>
+          <button type="button" class="secondary" id="invalid-example">Load invalid example</button>
+        </div>
+      </form>
+      <p id="feedback" role="status"></p>
+      <ul id="errors" hidden></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="rows-heading">
+      <h2 id="rows-heading">Accepted rows</h2>
+      <label for="filter">Filter by SKU, description, or unit</label>
+      <input id="filter" type="search" autocomplete="off">
+      <p id="row-count" role="status"></p>
+      <div id="rows"></div>
+      <h3 id="selection-heading">Selected row</h3>
+      <pre id="selection" aria-labelledby="selection-heading"></pre>
+    </section>
+  </main>
+</body>
+</html>
