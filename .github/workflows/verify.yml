@@ -9,19 +9,22 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Run HTTP integration tests
         run: python3 -m unittest discover -s tests -v
       - name: Start Row Gate with Docker Compose
         run: docker compose up --build --detach
       - name: Check the page and API in the container
         run: |
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:8000/ | grep -q '<title>Row Gate</title>'
-          curl -fsS http://localhost:8000/app.js | grep -q '/api/rows'
-          curl -fsS http://localhost:8000/api/examples | python3 -c 'import json, sys; assert len(json.load(sys.stdin)["rows"]) == 3'
-          status=$(curl -sS -o rejected.json -w '%{http_code}' http://localhost:8000/api/rows -H 'Content-Type: application/json' -d '{}')
+          curl --retry 10 --retry-all-errors --retry-delay 1 --max-time 3 -fsS http://127.0.0.1:8000/ -o page.html
+          grep -q '<title>Row Gate</title>' page.html
+          curl -fsS http://127.0.0.1:8000/app.js | grep -q '/api/rows'
+          curl -fsS http://127.0.0.1:8000/api/examples | python3 -c 'import json, sys; assert len(json.load(sys.stdin)["rows"]) == 3'
+          status=$(curl -sS -o rejected.json -w '%{http_code}' http://127.0.0.1:8000/api/rows -H 'Content-Type: application/json' -d '{}')
           test "$status" = 422
           python3 -c 'import json; assert json.load(open("rejected.json"))["error"]["code"] == "invalid_row"'
       - name: Stop the demo
         if: always()
-        run: docker compose down
+        run: |
+          docker compose logs
+          docker compose down --timeout 2
